@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"options","runtimeExecutable":"python3","runtimeArgs":["-m","http.server","4828","-d","options"],"port":4828},{"name":"tarot","runtimeExecutable":"python3","runtimeArgs":["-m","http.server","4827","-d","site"],"port":4827}]}
