@@ -281,10 +281,10 @@ const glide = () => {
   };
   requestAnimationFrame(f);
 };
-// 몇 번째로 무슨 카드를 고르는지, 무엇을 떠올리며 고를지 알려준다
+// 몇 번째로 무슨 카드를 고르는지, 마음속으로 무엇을 물을지 알려준다
 const pickTitle = () => {
   const t = topics[S.topic], k = S.picks.length;
-  $('pickTitle').innerHTML = k < 3 ? `<p class="nth">총 세 장 중 ${['첫', '두', '세'][k]} 번째 카드</p><h2>${t.pos(S.sit)[k]}</h2><p class="think">${t.think(S.sit)[k]} 골라주세요.</p>` : '<h2>세 장을 다 골랐어요</h2><p class="think">이제 한 장씩 열어볼게요.</p>';
+  $('pickTitle').innerHTML = k < 3 ? `<p class="nth">총 세 장 중 ${['첫', '두', '세'][k]} 번째 카드</p><h2>${t.pos(S.sit)[k]}</h2><p class="think">“${t.think(S.sit)[k]}”<br>하고 마음속으로 물으며 골라주세요.</p>` : '<h2>세 장을 다 골랐어요</h2><p class="think">이제 2027년 운세를 한 장씩 열어볼게요.</p>';
   [...$('slots').children].forEach((d, i) => d.classList.toggle('now', i === k));
 };
 $('fan').addEventListener('pointerdown', e => { drag = { x: e.clientX, a: goal, px: e.clientX, pt: e.timeStamp, v: 0 }; moved = 0; });
