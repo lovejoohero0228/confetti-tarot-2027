@@ -224,10 +224,22 @@ const Art = (() => {
   const POP = ['#00d26a', '#fff150', '#ff7ab8', '#5b8bff', '#ff6a2b'];
   const FILL = [4, 3, 3, 2, 4, 1, 2, 3, 1, 1, 0, 3, 4, 2, 3, 4, 2, 1, 3, 1, 4, 0];
   const art = (id, paper) => (D[id] || []).map(([k, d, w], i) => hand(k, d, w, i * 1.9 + (+id || 0), paper)).join('');
+  // 카드 번호: 메이저 아르카나의 고유 번호. 그림과 같은 펜으로 획을 하나씩 긋는다.
+  const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
+  const GLYPH = { // 폭과 획. 높이는 0~15
+    I: [1, x => [`M${x + .6} 0L${x} 15`]],
+    V: [11, x => [`M${x} .4L${x + 5.4} 15`, `M${x + 11} 0L${x + 5.2} 14.6`]],
+    X: [11, x => [`M${x + .4} .3L${x + 10.8} 15`, `M${x + 10.6} 0L${x} 14.7`]],
+    0: [12, x => [C(x + 6, 7.5, 5.8, 7.5)]]
+  };
+  const numeral = id => {
+    const g = [...ROMAN[id]].map(c => GLYPH[c]), gap = 5.4; let x = -(g.reduce((a, [w]) => a + w, 0) + gap * (g.length - 1)) / 2, n = 0;
+    return `<g transform="translate(100 13)">${g.map(([w, d]) => { const p = d(f1(x)).map(q => hand('s', q, 2.5, id * 2.3 + n++ * 1.7)).join(''); x += w + gap; return p; }).join('')}</g>`;
+  };
   const cache = {};
   const inner = id => cache[id] ||= [[20, 20], [180, 20], [20, 320], [180, 320]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${POP[((+id || 0) + i + 1) % 5]}"/>`).join('')
-    + (id === 'blank' ? hand('s', 'M48 322L152 321', 2, 4) : `<g transform="translate(6 4) scale(.94)">${art(id, POP[FILL[id]])}</g>`);
-  // id: 0~21, 또는 'blank'(이름 새기는 빈 카드)
+    + numeral(id) + `<g transform="translate(6 4) scale(.94)">${art(id, POP[FILL[id]])}</g>`;
+  // id: 0~21
   const svg = id => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 340" aria-hidden="true">${inner(id)}</svg>`;
   // 상황 선택 그림. 좌표계 200 x 160, 네 번째 값은 칠할 색 (POP 순서)
   const HEART = 'M100 134C62 106 48 82 52 62C56 42 86 38 100 62C114 38 144 42 148 62C152 82 138 106 100 134z';
@@ -242,6 +254,5 @@ const Art = (() => {
     ex: [['o', HEART, 3.4, 2], ['s', 'M64 66C66 56 74 53 82 58', 2.4], ['o', 'M58 96L128 62C138 58 146 72 136 78L68 113C58 118 48 102 58 96z', 3, 1], ['s', 'M82 84L92 102M108 71L118 89', 2.2], ['k', C(95, 90, 1.9)], ['k', C(103, 86, 1.9)], ['k', C(98, 82, 1.9)], ['s', 'M156 108C152 116 152 122 157 122C162 122 162 116 156 108zM42 116C38 124 38 130 43 130C48 130 48 124 42 116z', 2.2]]
   };
   const mood = (key, n) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" aria-hidden="true">${[[18, 18], [182, 18]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${POP[(n * 2 + i) % 5]}"/>`).join('')}${MOODS[key].map(([k, d, w, c], i) => hand(k, d, w, i * 1.9 + n, c === undefined ? '#fff' : POP[c])).join('')}</svg>`;
-  const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
-  return { svg, art, mood, star, hand, ROMAN, INK, POP };
+  return { svg, art, mood, star, hand, INK, POP };
 })();

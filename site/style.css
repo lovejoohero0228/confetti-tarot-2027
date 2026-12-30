@@ -1,22 +1,21 @@
-:root{color-scheme:light;--blue:#2447e0;--pink:#ff9cc8;--yellow:#ffe04d;--ink:#1d1214;--white:#fff;
+:root{color-scheme:light;--night:#131f63;--table:#2447e0;--shade:#122aa6;--blue:#2447e0;--pink:#ff9cc8;--yellow:#ffe04d;--ink:#1d1214;--white:#fff;
   --didone:"Bodoni Moda","Bodoni 72",Didot,serif;--title:"Song Myung","AppleMyungjo",serif;--hand:"Gaegu","Apple SD Gothic Neo",cursive;
   --body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 *{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{background:var(--blue);color:var(--white);font:16px/1.65 var(--body);word-break:keep-all;overflow:hidden;transition:background-color .7s,color .5s}
-body[data-scene=name],body[data-scene=topic],body[data-scene=flip]{background:var(--pink);color:var(--ink)}
-body[data-scene=year],body[data-scene=sit]{background:var(--yellow);color:var(--ink)}
+/* 해가 뜬 노랑에서는 나를 소개하고, 파랑으로 돌아와 카드를 뽑는다 */
+body[data-scene=intro]{background:var(--night)}
+body[data-scene=name],body[data-scene=birth],body[data-scene=year]{background:var(--yellow);color:var(--ink)}
 button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 [tabindex="-1"]:focus{outline:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-[data-scene=intro] #confetti{z-index:5}
 #back{position:fixed;z-index:8;top:8px;left:max(8px,calc(50% - 230px));width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
 
 main{height:100%;position:relative;overflow:hidden;z-index:1}
-[data-scene=intro] main{z-index:auto}
 [data-scene=result] #back{background:var(--ink);color:#fff;border-radius:50%}
 .scene{position:absolute;inset:0;margin:auto;width:100%;max-width:460px;padding:60px 22px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;
   opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s,transform .25s,visibility 0s .25s;overflow:hidden;container-type:size}
@@ -25,7 +24,7 @@ h2{font:400 30px/1.28 var(--title);letter-spacing:-.01em;text-wrap:balance}
 .tiny{font-size:13px;opacity:.78}
 .btn{min-height:56px;width:100%;max-width:330px;padding:0 24px;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;font-size:17px;transition:opacity .3s,transform .45s cubic-bezier(.2,1.5,.4,1)}
 .btn:active{transform:scale(.96);transition-duration:.3s,.12s}.btn:disabled{opacity:.25;cursor:default}
-[data-scene=intro] .foot .btn,[data-scene=birth] .btn{background:var(--yellow);color:var(--ink)}
+#intro .btn,#flip .btn{background:var(--yellow);color:var(--ink)}#intro .btn{font:400 21px/1 var(--title)}
 .btn.line{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}
 
 /* 카드 */
@@ -36,40 +35,50 @@ h2{font:400 30px/1.28 var(--title);letter-spacing:-.01em;text-wrap:balance}
 .face svg{position:absolute;inset:0;width:100%;height:100%}
 .face.bk,.star{background:var(--back) center/100% 100%}
 .face.bk{transform:rotateY(180deg)}
-.face b{position:absolute;left:0;right:0;font:400 9cqw/1 var(--didone);color:var(--ink);top:6cqw;text-align:center}
 .face em{position:absolute;left:0;right:0;bottom:11cqw;font:700 10.5cqw/1 var(--hand);color:var(--ink);text-align:center;white-space:nowrap;letter-spacing:.04em}
 .face em.s{font-size:7.8cqw;letter-spacing:0}
 
-/* 첫 화면 */
-#intro{padding:0 0 22px;justify-content:space-between;max-width:560px}
-.big{display:block;font:400 min(30.5cqw,21cqh)/.8 var(--didone);letter-spacing:-.035em;white-space:nowrap}
-#intro h1{padding-top:min(9cqw,5cqh);font-size:inherit}
-.low{font-size:min(43cqw,25cqh);line-height:.74;margin-top:auto}
-.hero{position:absolute;z-index:2;top:47%;left:50%;--w:min(47cqw,29cqh);width:var(--w);margin-left:calc(var(--w)/-2);transform:translateY(-54%) rotate(-7deg);animation:float 6s ease-in-out infinite}
-.hero .card+.card{position:absolute;inset:0;z-index:-1;transform:rotate(16deg) translate(13%,3%)}
-@keyframes float{50%{transform:translateY(-58%) rotate(-3deg)}}
-.foot{position:relative;z-index:7;width:100%;padding:26px 22px 0;display:grid;gap:14px;justify-items:center}
+/* 첫 화면. --u는 390 x 780 비율로 본 화면 폭의 1% */
+#front{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#intro{max-width:none;padding:0}#intro>*{--u:min(1cqw,.5cqh);position:absolute;left:0;right:0}
+.num{top:5.6cqh;font:400 calc(45*var(--u))/.8 var(--didone);letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:lining-nums}
+.tag{top:25.4cqh;font:400 calc(8.9*var(--u))/1.25 var(--title)}
+.hero{inset:0;pointer-events:none}
+.stage{position:absolute;bottom:0;left:calc(50% - 50*var(--u));width:calc(100*var(--u));height:calc(200*var(--u))}
+.stage>svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.hero g,.hero path{transform-box:fill-box;transform-origin:center}.hero g[transform]{transform-box:view-box;transform-origin:0 0}
+.open .sit{animation:sit .9s .1s cubic-bezier(.25,1.3,.4,1) backwards}@keyframes sit{from{transform:translateY(330px)}}
+.open .lay{animation:lay .7s calc(.55s + var(--i)*.05s) cubic-bezier(.2,1.1,.3,1) backwards}@keyframes lay{from{transform:translate(var(--x),230px)}}
+.open .ball{animation:ball .55s .4s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes ball{from{opacity:0;transform:scale(.4)}}
+.open .paw{animation:paw .45s calc(.7s + var(--k)*.03s) cubic-bezier(.3,1.5,.5,1) backwards}@keyframes paw{from{opacity:0;transform:translateY(-26px)}}
+.bob{animation:bob 2.8s infinite alternate ease-in-out}@keyframes bob{from{transform:translateY(-2px) rotate(-1.5deg)}to{transform:translateY(2px) rotate(1.5deg)}}
+.look{animation:look 6s 2s infinite ease-in-out}@keyframes look{0%,34%,62%,100%{transform:none}40%,56%{transform:translateY(7px)}}
+.eye{animation:blink 3.7s 1.5s infinite}@keyframes blink{0%,5%,100%{transform:none}2.5%{transform:scaleY(.1)}}
+.spark{animation:spark 2.4s infinite alternate ease-in-out}@keyframes spark{to{transform:rotate(45deg) scale(1.16)}}
+#lens{position:fixed;z-index:8;visibility:hidden;pointer-events:none}.dive #lens{visibility:visible}#lens>svg{display:block;width:100%;height:100%}#lens .ring,#lens .core{transform-box:fill-box;transform-origin:center}
+.dive #intro,.dive #confetti,.dive #front{will-change:transform}.dive #intro{overflow:hidden}
+.rising #name:not(.on){transform:scale(.84)}
+.foot{bottom:26px;z-index:7;padding:0 22px;display:grid;justify-items:center}
+.rising:not([data-scene=intro]) #intro{transition:none;opacity:0;visibility:hidden}.setting .scene{transition:none!important}
 
 /* 이름 */
 form{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:20px;min-height:0}
-.namecard{position:relative;margin-top:26px;height:min(56cqh,440px);aspect-ratio:200/340;container-type:size}
-#nameArt,#nameArt svg{position:absolute;inset:0;width:100%;height:100%}
-#nameInput{position:absolute;left:9%;right:9%;bottom:4.6%;height:11.4%;width:82%;border:0;background:none;text-align:center;font:700 max(16px,13cqw)/1 var(--hand);outline:0;padding:0}
-#nameInput::placeholder,#birthInput::placeholder{color:currentColor;opacity:.42}
 .stamp{animation:pop .45s cubic-bezier(.3,1.9,.5,1) both;transform-box:fill-box;transform-origin:center}
 @keyframes pop{from{transform:scale(0)}}
 
 /* 생일 */
+#nameInput{margin-top:12px;width:100%;flex:none;height:calc(min(16.5cqw,72px)*1.2);padding:0;border:0;background:none;text-align:center;font:700 12.5cqw/1.2 var(--hand);outline:0}
+#nameInput::placeholder,#birthInput::placeholder{color:currentColor;opacity:.42}
 #birthInput{margin-top:12px;width:100%;border:0;background:none;text-align:center;font:400 min(16.5cqw,72px)/1.2 var(--didone);letter-spacing:-.02em;outline:0;font-variant-numeric:lining-nums}
 /* 그림을 띄워 두어야 화면이 짧을 때 칸에 맞춰 줄어든다 */
 .sky{position:relative;flex:1 1 0;width:100%;max-height:360px;min-height:0}
 .sky svg{position:absolute;inset:0;width:100%;height:100%}
 .sky line{stroke:currentColor;stroke-width:.7;stroke-dasharray:100;animation:draw 1.1s both}
 @keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-#birthMsg{min-height:56px;font-size:17px;line-height:1.55}#birthMsg b{display:block;font:400 25px/1.3 var(--title)}
+.msg{min-height:62px;font-size:17px;line-height:1.55}.msg b{display:block;font:400 25px/1.3 var(--title)}
 
 /* 뒤집기 */
-#year,#flip{gap:0;justify-content:space-between}
+#year{gap:0;justify-content:space-between}
 .flipcard{border:0;background:none;padding:0;--w:min(62cqw,34cqh);margin:14px 0;border-radius:18px}
 .flipcard .down{animation:nudge 3.4s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(-7px) rotate(.8deg)}}
@@ -86,7 +95,7 @@ form{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap
 .topics button:hover,.topics button:active{transform:none}
 .topics .card{width:min(100%,27cqh)}
 .topics strong{font:400 22px/1.2 var(--title);display:block}.topics span{font-size:15px}
-#topic .tiny{padding-top:18px}
+#topic .topics{margin-block:auto}
 #sit{justify-content:center;gap:min(34px,4cqh)}
 .sits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,64cqh)}
 .sits button{display:flex;flex-direction:column;border:0;border-radius:16px;background:#fff;color:var(--ink);padding:6px 6px 14px;box-shadow:0 0 0 1px #1d12142e;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -152,23 +161,22 @@ dialog p{font-size:14px}dialog div{display:grid;gap:8px;margin-top:12px}dialog .
 .after .say{max-width:none}.after .big-line{font-size:18px;font-weight:600;line-height:1.5;max-width:18em}
 .born{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;color:var(--ink);border-radius:16px;padding:9px 18px 9px 11px;--w:42px;width:100%;max-width:330px}
 .born .face{box-shadow:0 0 0 1px #1d12144d}.born>div:last-child{flex:1}.born>div:last-child b{display:block;font:400 19px/1.3 var(--title)}.born p{font-size:14px;line-height:1.4;max-width:none}
-#year .flipcard{--w:min(56cqw,29cqh);margin:10px 0}
 .lead{font-size:17px;line-height:1.6}.lead span{display:block;text-wrap:pretty}.lead span+span{margin-top:6px}
 .who{font-weight:600}.top .lead span{text-wrap:balance}.top .open{margin-bottom:14px;opacity:.9;text-wrap:balance}.top .lead{font-weight:600}
 .read+.read{margin-top:30px;padding-top:30px;border-top:1.5px solid #1d121429}
 .read header{display:flex;align-items:center;gap:18px;--w:88px;margin-bottom:16px}.read header p{font-size:15px;line-height:1.45}
 .read h4{font:400 25px/1.3 var(--title);margin:1px 0 3px}.read .lead span:first-child{font-weight:600}
+.read h5{font-size:15px;font-weight:700;line-height:1.4;margin:20px 0 4px}.read h5+p{font-size:16px;line-height:1.65;text-wrap:pretty}
 .mine header{--w:116px}
 .key{margin-top:30px;display:grid;gap:18px;padding:0;list-style:none}.key li{display:flex;gap:14px}.key i{flex:none;width:16px;height:16px;border-radius:50%;margin-top:6px}.key b{display:block;font-size:17px}.key span{font-size:15px;opacity:.88}
 .todo{display:grid;gap:12px;margin-bottom:40px}.todo div{background:#fff;border-radius:16px;padding:18px 20px}.todo p{font:400 23px/1.35 var(--title);margin-top:4px;text-wrap:balance}
-@media(max-height:720px){#year .flipcard{--w:min(56cqw,25cqh);margin:6px 0}#year .after{gap:8px}.born{padding-block:7px;--w:36px}}
+@media(max-height:720px){#year .after{gap:8px}.born{padding-block:7px;--w:36px}}
 
 /* 음영 */
 :root{--sh-s:0 0 0 1px #1d12141a,0 1px 2px #1d12141f,0 6px 14px -3px #1d121438;
   --sh-l:0 0 0 1px #1d121414,0 1px 2px #1d12141f,0 8px 16px -4px #1d121433,0 26px 44px -12px #1d121466}
 .face{box-shadow:var(--sh-s)}
-.flipcard .face,.hero .face,.mine .face{box-shadow:var(--sh-l)}
-.namecard{border-radius:7%/4.12%;box-shadow:var(--sh-l)}
+.flipcard .face,.mine .face{box-shadow:var(--sh-l)}
 .face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,#fff0 55%,#1d12140d)}
 .flipcard{position:relative}
 .flipcard .card{transition:scale .4s cubic-bezier(.2,1.4,.4,1)}.flipcard:active .card.down{scale:.97}
@@ -177,4 +185,67 @@ dialog p{font-size:14px}dialog div{display:grid;gap:8px;margin-top:12px}dialog .
 .on .trio .card{animation:deal .9s .3s cubic-bezier(.2,.85,.25,1) backwards}.on .trio .card:nth-child(1){animation-delay:.45s}.on .trio .card:nth-child(3){animation-delay:.6s}
 @keyframes deal{from{opacity:0;transform:translateY(70px) scale(.94)}}
 
+.top h2{margin-bottom:14px}.top .why{margin-bottom:32px;text-wrap:balance}.top .why span{display:inline-block}
 .top h2 span{display:inline-block}.top .lead{font-weight:400}.top .lead b{font-weight:700}.top .lead span+span{margin-top:10px}
+
+/* AI의 풀이와 이어보기 */
+.by,.hi{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;line-height:1.4}.by svg,.hi svg{flex:none;width:16px;height:16px;fill:currentColor}
+.hi{font-size:15px;margin-top:8px}
+.after .by{margin-bottom:4px}#letter .by{color:var(--yellow);margin-bottom:12px}
+.on #letter>*,.on #letter .lead span{animation:rise .8s backwards}.on #letter .by{animation-delay:.9s}.on #letter .open{animation-delay:1.2s}
+.on #letter .lead span:nth-child(1){animation-delay:1.8s}.on #letter .lead span:nth-child(2){animation-delay:2.5s}.on #letter .lead span:nth-child(3){animation-delay:3.2s}
+.care{margin:-14px 0 24px;font-size:17px}
+#sit{gap:min(26px,3cqh)}#sit .hi{margin-top:-10px}.sits{width:min(100%,62cqh)}
+.todo{margin-bottom:0}.more h3{margin-bottom:10px}.more .btn{display:grid;place-items:center;max-width:none;text-decoration:none;margin-top:10px}
+.more .lead{font-weight:700;margin-top:24px}
+#prompt{display:block;width:100%;margin-top:8px;border:0;border-radius:16px;padding:16px 18px;background:#fff;color:var(--ink);font:16px/1.6 var(--body);resize:none}
+.pv{background:#fff;color:var(--ink);border-radius:20px;margin-top:20px;padding:18px;font-size:15px;line-height:1.55;text-align:left}
+.pv .dh{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1.5px dashed #1d121433}.pv .dh b{display:block;font-weight:700}.pv .dh span{display:block;font-size:14px;line-height:1.45}
+.pv .dh div{flex:none;display:flex}.pv .dh svg{width:36px;height:61px;background:#fff;border-radius:4px;box-shadow:0 0 0 1.5px var(--ink)}.pv .dh svg+svg{margin-left:-9px}
+.pv h5{font-size:14px;font-weight:700;color:var(--blue);margin-top:18px}
+.pv ul{list-style:none;padding:0;margin:0}.pv li{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1.5px dashed #1d121426}.pv li:last-child{border:0;padding-bottom:0}.pv li svg{flex:none;width:46px;height:46px;overflow:visible}.pv li b{display:block;font:400 18px/1.35 var(--title)}.pv li span{display:block;font-size:14px;line-height:1.5;margin-top:2px}
+.more h4{font:400 21px/1.35 var(--title);margin:26px 0 14px}
+.chat{background:#fff;border-radius:20px;padding:20px 16px;display:grid;gap:9px;justify-items:end}
+.chat p{max-width:88%;padding:10px 15px;border-radius:18px 18px 4px 18px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;line-height:1.45}
+.chat .ai{justify-self:start;border-radius:18px 18px 18px 4px;background:#1d121412;color:var(--ink);font-weight:400}.chat .ai svg{width:14px;height:14px;margin-right:6px;vertical-align:-1px;fill:currentColor}
+.chat .ai b{font-weight:700}
+.chat+.tiny{margin-top:12px;text-align:center}
+.chat .dots{display:flex;gap:5px;padding:15px 16px}.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;animation:dot 1.2s infinite}.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}
+@keyframes dot{30%{opacity:.9;transform:translateY(-3px)}60%{opacity:.3;transform:none}}
+#copyMsg{min-height:26px;margin-top:10px;text-align:center;font-size:15px}
+
+/* 세 장 열어보기 */
+#flip{justify-content:space-between;gap:12px}
+.rows{--w:min(29cqw,13.6cqh);width:100%;max-width:360px;display:grid;gap:min(16px,1.9cqh)}
+.rows button{display:flex;align-items:center;gap:20px;padding:0;border:0;background:none;text-align:left;border-radius:14px;animation:rise .7s backwards}
+.rows button:nth-child(2){animation-delay:.12s}.rows button:nth-child(3){animation-delay:.24s}
+.rows button:active .card{scale:.96}.rows .card{transition:scale .3s}
+.txt{flex:1;display:grid;gap:2px}.txt b{font:400 25px/1.25 var(--title)}.mean{font-size:15px;line-height:1.45}
+.rows button:not(.open) .mean{opacity:.75}.rows .open .txt>*{animation:rise .5s backwards}
+.rows,#flip h2,.done{transition:opacity .3s}.zooming .rows,.zooming h2,.zooming .done{opacity:0}
+.done{width:100%;min-height:56px;display:grid;justify-items:center}.done .btn{animation:rise .6s both}
+.zoom{position:absolute;inset:0;z-index:2;width:100%;padding:24px 22px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(24px,3cqh);--w:min(68cqw,37cqh)}
+.zoom:focus-visible{outline-offset:-6px}.zoom .face{box-shadow:var(--sh-l)}
+.zoom>.lab,.zt{opacity:0;transition:opacity .25s,transform .4s;transform:translateY(8px)}.ready>.lab,.ready>.zt{opacity:1;transform:none}
+.zoom>.lab{font-size:17px}.zt{display:grid;gap:8px;min-height:96px}
+/* 숨은 화면 때문에 main이 밀려 올라가지 않게 한다 */
+main{overflow:clip}
+/* 작은 카드는 보이지 않을 때 바로 뒤집어 둔다. 회전이 남으면 돌아온 뒤에 움찔거린다 */
+.rows .in{transition:none}
+.zoom .face{transition:box-shadow .5s}.zoom.back .face{box-shadow:0 0 0 calc(1px*var(--k)) #1d12141a,0 calc(1px*var(--k)) calc(2px*var(--k)) #1d12141f,0 calc(6px*var(--k)) calc(14px*var(--k)) calc(-3px*var(--k)) #1d121438}
+
+/* 탄생 카드: 접어 두고, 큰 카드는 남은 높이에 맞춰 저절로 커지고 줄어든다 */
+#year .flipcard{flex:1 1 0;min-height:0;width:100%;margin:10px 0 14px;display:grid;place-items:center;container-type:size;--w:min(62cqw,58.8cqh)}
+#year .after{min-height:250px}
+.birth{width:100%;max-width:330px}
+#birthToggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;padding:0;border:0;background:none;font-size:15px;font-weight:600}
+#birthToggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s}.unfold #birthToggle svg{transform:rotate(180deg)}
+.fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.3,.9,.3,1),opacity .3s,visibility 0s .4s}.fold>div{overflow:hidden}
+.unfold .fold{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}.fold .born{margin-top:4px}
+@media(max-height:720px){#year .flipcard{margin:6px 0 10px}#year .after{min-height:234px}}
+
+/* AI가 해석하는 화면: 2027이 아래에서부터 노랗게 차오른다 */
+#wait{justify-content:center;gap:5cqh}
+.pour{position:relative;font:400 calc(68*min(1cqw,.5cqh))/.76 var(--didone);letter-spacing:-.04em;text-align:center;font-variant-numeric:lining-nums}
+.pour b{display:block;font-weight:400;padding:.06em .04em .06em 0;color:#ffffff30}.pour b+b{position:absolute;inset:0;color:var(--yellow)}
+.on .pour b+b{animation:pour 3.3s .25s cubic-bezier(.45,.1,.4,1) both}@keyframes pour{from{clip-path:inset(100% -10% 0)}to{clip-path:inset(0 -10%)}}
