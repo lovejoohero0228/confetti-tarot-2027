@@ -31,7 +31,7 @@ node check.mjs                        # 문구를 고친 뒤 확인 (Node 18 이
 | `site/art.js` | 카드 22장의 손그림 |
 | `site/reader.js` | 첫 화면의 캐릭터와 테이블 |
 | `site/share.js` | 스토리 이미지 1080 x 1920 |
-| `site/preview.js` | 결과 아래 "상담 이어가기"의 채팅 예시 |
+| `site/preview.js` | 결과 아래 "상담 이어가기"의 할 수 있는 일 목록과 채팅 예시 |
 | `check.mjs` | 문구 빈칸, 개수, 길이 검사 |
 
 ## 문구를 고칠 때
