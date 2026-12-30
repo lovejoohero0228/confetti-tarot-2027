@@ -8,7 +8,7 @@ const src = ['content.js', 'details.js', 'lines.js'].map(f => fs.readFileSync(ne
 const box = {};
 vm.createContext(box);
 vm.runInContext(`${src}\n;this.app = { Content, Details, Lines };`, box);
-const { Content: { cards, mixGen, love }, Details, Lines } = box.app;
+const { Content: { cards, mixGen, love, topics }, Details, Lines } = box.app;
 
 const N = 22, MAX = 32, sits = ['solo', 'some', 'couple', 'ex'], bad = [];
 const text = (where, t) => { if (typeof t !== 'string' || !t.trim() || /undefined|null/.test(t)) bad.push(`빈칸: ${where}`); };
@@ -30,6 +30,7 @@ for (let i = 0; i < N; i++) {
 }
 for (const [topic, s] of [['gen', ''], ...sits.map(s => ['love', s])]) {
   const seen = new Set();
+  for (const key of ['pos', 'think']) { const a = topics[topic][key](s); if (a?.length !== 3) bad.push(`개수: ${s || '총운'} ${key} (3개여야 해요)`); a?.forEach((t, k) => text(`${s || '총운'} ${key} ${k + 1}`, t)); }
   for (let i = 0; i < N; i++) {
     const row = Lines.of(i, topic, s), at = `${s || '총운'} ${cards[i].ko}`;
     if (row.length !== 4) bad.push(`제목 칸 수: ${at}`);
