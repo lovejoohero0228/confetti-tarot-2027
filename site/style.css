@@ -231,14 +231,17 @@ main{overflow:clip}
 .zoom .face{transition:box-shadow .5s}.zoom.back .face{box-shadow:0 0 0 calc(1px*var(--k)) #1d12141a,0 calc(1px*var(--k)) calc(2px*var(--k)) #1d12141f,0 calc(6px*var(--k)) calc(14px*var(--k)) calc(-3px*var(--k)) #1d121438}
 
 /* 탄생 카드: 접어 두고, 큰 카드는 남은 높이에 맞춰 저절로 커지고 줄어든다 */
-#year .flipcard{flex:1 1 0;min-height:0;width:100%;margin:10px 0 14px;display:grid;place-items:center;container-type:size;--w:min(62cqw,58.8cqh)}
+#year .flipcard{flex:1 1 0;min-height:0;width:100%;margin:24px 0 14px;display:grid;place-items:center;container-type:size;--w:min(62cqw,58.8cqh)}
+/* 뒤집기 전에는 제목과 아래 글의 한가운데에 있다가, 뒤집으면 설명 자리를 내주며 위로 올라간다 */
+#year:not(.met) .flipcard{translate:0 80px}#year.met .flipcard{transition:translate 1s cubic-bezier(.3,.9,.3,1)}
+#year.met .after>:nth-child(n){animation-delay:.2s}#year.met .after>:nth-child(n+2){animation-delay:.32s}#year.met .after>:nth-child(n+3){animation-delay:.44s}
 #year .after{min-height:250px}
 .birth{width:100%;max-width:330px}
 #birthToggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;padding:0;border:0;background:none;font-size:15px;font-weight:600}
 #birthToggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s}.unfold #birthToggle svg{transform:rotate(180deg)}
 .fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.3,.9,.3,1),opacity .3s,visibility 0s .4s}.fold>div{overflow:hidden}
 .unfold .fold{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}.fold .born{margin-top:4px}
-@media(max-height:720px){#year .flipcard{margin:6px 0 10px}#year .after{min-height:234px}}
+@media(max-height:720px){#year .flipcard{margin:16px 0 10px}#year:not(.met) .flipcard{translate:0 74px}#year .after{min-height:234px}}
 
 /* AI가 해석하는 화면: 2027이 아래에서부터 노랗게 차오른다 */
 #wait{justify-content:center;gap:5cqh}

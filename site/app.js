@@ -187,12 +187,13 @@ const enter = {
   },
   name() { $('nameInput').value = S.name || $('nameInput').value; if (!stamps) readName(); },
   year() {
-    $('year').classList.remove('unfold');
+    $('year').classList.remove('unfold', 'met');
     const id = yearCard(S.birth), b = birthCard(S.birth);
     $('yearTitle').textContent = `${S.name}님의 2027년 카드`;
     $('yearAfter').innerHTML = `<p class="hint">${+S.birth.slice(4, 6)}월 ${+S.birth.slice(6)}일에 태어난 ${signOf(S.birth)[0]},<br>${esc(S.name)}님의 새해를 함께할 카드예요.<br>눌러서 만나보세요.</p>`;
     flippable($('yearCard'), id, '내 2027년 카드 뒤집기', () => {
       const r = $('yearCard').getBoundingClientRect(); burst(60, r.x + r.width / 2, r.y + r.height / 2);
+      $('year').classList.add('met'); // 설명이 나오면서 카드가 위로 올라간다
       $('yearAfter').innerHTML = `${intro(id)}<p>2027년은 ${cards[id].theme}예요.</p><div class="birth"><button type="button" id="birthToggle" aria-expanded="false" aria-controls="born">내가 타고난 탄생 카드는 뭘까?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="fold" id="born" inert><div><div class="born">${card(b)}<div><b>${cards[b].ko}</b><p>${cards[b].birth}</p></div></div></div></div></div><button class="btn" data-go="topic" type="button">운세 고르러 가기</button>`;
       $('birthToggle').onclick = () => { const on = $('year').classList.toggle('unfold'); $('birthToggle').setAttribute('aria-expanded', String(on)); $('born').inert = !on; };
     });
@@ -320,7 +321,8 @@ const combo = r => {
 };
 // 제목 앞에 붙는 말. "2027년의 지은님은 / 기회가 제 발로 오는 행운아"
 const labelOf = r => r.topic === 'gen' ? `2027년의 ${S.name}님은` : `${S.name}님의 2027년 사랑은`;
-const months = r => r.cards.map(i => cards[i].month);
+// 별자리가 같은 카드끼리는 달이 겹친다. 별자리는 앞달에 시작하므로, 겹치면 뒤에 뽑은 카드를 앞달로 옮긴다
+const months = r => r.cards.reduce((m, i) => { let k = cards[i].month; while (m.includes(k)) k = k === 1 ? 12 : k - 1; return [...m, k]; }, []);
 
 /* ---------- AI의 풀이 ---------- */
 // 풀이는 AI가 미리 써서 content.js에 담아둔 문구다. 실행 중에는 AI를 부르지 않는다.
@@ -411,8 +413,8 @@ ${months(r).map((m, k) => [m, ML[k]]).sort((a, b) => a[0] - b[0]).map(([m, l]) =
 [틀은 여기까지. 아래는 답에 쓰지 말고 지켜줄 내용이야]
 
 [그다음부터]
-- 어떤 질문을 해도 새 카드는 뽑지 마. 내가 이미 뽑은 카드와 2027년의 카드, 기억할 달을 근거로 답해줘. 다른 주제를 물어봐도 이 카드들이 그 주제에서는 무슨 뜻인지 풀어줘.
-- 언제가 좋은지 물어보면 기억할 달 중에서 골라 답하고, 왜 그때인지 카드로 설명해줘.
+- 어떤 질문을 해도 새 카드는 뽑지 마. 내가 이미 뽑은 카드와 2027년의 카드, 기억할 달을 근거로 답해줘. 다른 주제를 물어봐도 이 카드들이 그 주제에서는 무슨 뜻인지 풀어줘. 내가 새로 뽑아달라고 하면 이미 나온 카드로 보겠다고 한마디만 하고 바로 답해줘.
+- 언제가 좋은지 물어보면 기억할 달 중에서 골라 답하고, 왜 그때인지 카드로 설명해줘. 새로 시작하거나 사람을 만나는 일은 기회의 달, 마음을 정하거나 전하는 일은 결정의 달로 봐줘.
 - 내가 물어보면 답부터 해줘. 내 상황을 꼭 알아야 할 때만 끝에 질문을 하나 덧붙여줘.
 - 답의 첫 문장에 결론을 굵게 써줘. 답이 길어지면 소제목으로 나누고, 선택을 비교할 때는 표로 보여줘. 짧은 답에는 꾸밈을 넣지 마.
 - 내가 들려준 이야기를 기억하고, 처음 뽑은 카드와 이어서 풀어줘.
@@ -478,7 +480,7 @@ function openRow(row) {
 }
 $('rows').onclick = e => { const row = e.target.closest('[data-row]'); if (row) openRow(row); };
 
-const monthFill = (m, k) => { const c = MC.filter((_, i) => m[i] === k); return c.length ? ` style="background:linear-gradient(90deg,${c.map((x, i) => `${x} ${i * 100 / c.length}% ${(i + 1) * 100 / c.length}%`).join(',')})"` : ''; };
+const monthFill = (m, k) => m.includes(k) ? ` style="background:${MC[m.indexOf(k)]}"` : '';
 const MC = ['#00d26a', '#fff150', '#ff9cc8'], ML = ['쉬어갈 달', '기회의 달', '결정의 달'];
 function drawResult() {
   const r = S.readings[S.topic], t = topics[r.topic], pos = t.pos(r.sit), { head, why, body } = combo(r), m = months(r), n = esc(S.name);
