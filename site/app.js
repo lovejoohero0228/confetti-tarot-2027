@@ -411,12 +411,13 @@ ${months(r).map((m, k) => [m, ML[k]]).sort((a, b) => a[0] - b[0]).map(([m, l]) =
 [틀은 여기까지. 아래는 답에 쓰지 말고 지켜줄 내용이야]
 
 [그다음부터]
+- 어떤 질문을 해도 새 카드는 뽑지 마. 내가 이미 뽑은 카드와 2027년의 카드, 기억할 달을 근거로 답해줘. 다른 주제를 물어봐도 이 카드들이 그 주제에서는 무슨 뜻인지 풀어줘.
+- 언제가 좋은지 물어보면 기억할 달 중에서 골라 답하고, 왜 그때인지 카드로 설명해줘.
 - 내가 물어보면 답부터 해줘. 내 상황을 꼭 알아야 할 때만 끝에 질문을 하나 덧붙여줘.
 - 답의 첫 문장에 결론을 굵게 써줘. 답이 길어지면 소제목으로 나누고, 선택을 비교할 때는 표로 보여줘. 짧은 답에는 꾸밈을 넣지 마.
 - 내가 들려준 이야기를 기억하고, 처음 뽑은 카드와 이어서 풀어줘.
-- 고민되는 선택이 있으면 선택지마다 카드를 한 장씩 뽑아서 얻는 것과 감수할 것을 비교해 줘. 결정은 내가 할게.
+- 고민되는 선택이 있으면 이미 뽑은 카드를 바탕으로 선택지마다 얻는 것과 감수할 것을 비교해 줘. 결정은 내가 할게.
 ${r.topic === 'gen' ? '- 새해 목표나 하고 싶은 일을 말하면 기억할 달에 맞춰 달마다 할 일로 나누고, 표로 된 2027년 계획을 만들어줘. 이번 주에 바로 할 일 하나도 정해줘.' : '- 누군가에게 할 말이 고민이면 보낼 말을 세 가지로 써주고, 내가 원하면 상대방 역할을 맡아 연습해 줘.'}
-- 다른 주제를 물어보면 새 카드를 뽑고, 처음 카드와 어떻게 이어지는지도 봐줘. 카드는 메이저 아르카나 22장 중에서 이미 나온 카드를 빼고 뽑아줘.
 
 [지켜줄 것]
 - 받은 풀이와 어긋나는 말은 하지 마. 받은 풀이에 있는 조언은 표현만 바꿔서 다시 쓰지도 마.
@@ -482,9 +483,10 @@ const MC = ['#00d26a', '#fff150', '#ff9cc8'], ML = ['쉬어갈 달', '기회의 
 function drawResult() {
   const r = S.readings[S.topic], t = topics[r.topic], pos = t.pos(r.sit), { head, why, body } = combo(r), m = months(r), n = esc(S.name);
   const y = yearCard(S.birth), mw = t.month(r.sit);
-  const [good, bad] = advice(r), nm = r.cards.map(c => cards[c].ko), [ask, answer] = t.talk(r.sit), wonder = t.wonder(r.sit);
+  const [good, bad] = advice(r), [ask, goal, at] = t.talk(r.sit), wonder = t.wonder(r.sit);
   const next = Object.keys(topics).find(k => k !== r.topic);
-  const chat = `<p class="ai">${mark}앞에서 본 ${nm.join(', ')} 카드를 이어서 볼게요. ${pos[0]} 자리에 나온 ${nm[0]} 카드를 더 들여다보면 ……</p><p class="ai">${mark}<b>${wonder[0]}</b><br>${pos[1]} 자리에 나온 ${nm[1]} 카드에 실마리가 있어요. ……</p><p>${ask}</p><p class="ai">${mark}${answer}</p><p class="ai dots" aria-hidden="true"><i></i><i></i><i></i></p>`;
+  // 예시의 답도 실제 결과를 쓴다. 달과 카드는 "기억해 둘 달"과 같은 자리에서 가져온다
+  const chat = `<p>${ask}</p><p class="ai">${mark}타로 결과에 따르면, ${goal} 좋은 시기는 ${ML[at]}인 ${m[at]}월이에요. ${cards[r.cards[at]].ko} 카드를 보면 ……</p>`;
   $('result').innerHTML = `
   <div class="band bk0 top"><p class="who">${esc(labelOf(r))}</p><h2>${head.map(h => `<span>${h}</span>`).join('<br>')}</h2><p class="why">${why.map(w => `<span>${w}</span>`).join(' ')}</p><div class="trio">${r.cards.map(c => card(c)).join('')}</div><div id="letter">${BY}<p class="open">${t.open[r.sit]}</p><p class="lead">${body.map(x => `<span>${x}</span>`).join('')}</p></div></div>
   <div class="band pk"><h3>한 장씩 읽어볼게요</h3>${r.cards.map((c, k) => `<article class="read"><header>${card(c)}<div><span class="lab">${pos[k]}</span><h4>${cards[c].ko}</h4><p>${means(c)}</p></div></header><p class="lead">${sentences(full(r, k))}</p>${Details.of(r, k).map(([h, x]) => `<h5>${h}</h5><p>${x}</p>`).join('')}</article>`).join('')}</div>
