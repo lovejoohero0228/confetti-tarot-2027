@@ -429,11 +429,13 @@ ${r.topic === 'gen' ? '- 새해 목표나 하고 싶은 일을 말하면 기억�
 
 이제 [첫 답장]을 써줘.`;
 };
+// 프롬프트 글은 평소에 숨겨두고, 자동 복사가 안 될 때만 꺼내서 직접 복사하게 한다
 async function copyPrompt() {
   const el = $('prompt'); let ok = false;
-  try { await navigator.clipboard.writeText(el.value); ok = true; } catch { el.focus(); el.select(); try { ok = document.execCommand('copy'); } catch {} }
+  try { await navigator.clipboard.writeText(el.value); ok = true; } catch { el.hidden = false; el.focus(); el.select(); try { ok = document.execCommand('copy'); } catch {} }
+  el.hidden = ok;
   $('copy').textContent = ok ? '복사했어요' : '프롬프트 복사';
-  $('copyMsg').textContent = ok ? 'AI 채팅창에 붙여넣고 보내면 바로 이어서 풀어줘요.' : '자동으로 복사하지 못했어요. 선택된 글을 직접 복사해 주세요.';
+  $('copyMsg').textContent = ok ? '' : '자동으로 복사하지 못했어요. 아래 글을 직접 복사해 주세요.';
 }
 
 /* ---------- 세 장 열어보기 ---------- */
@@ -482,7 +484,7 @@ const MC = ['#00d26a', '#fff150', '#ff9cc8'], ML = ['쉬어갈 달', '기회의 
 function drawResult() {
   const r = S.readings[S.topic], t = topics[r.topic], pos = t.pos(r.sit), { head, why, body } = combo(r), m = months(r), n = esc(S.name);
   const y = yearCard(S.birth), mw = t.month(r.sit);
-  const [good, bad] = advice(r), nm = r.cards.map(c => cards[c].ko), [ask, answer] = t.talk(r.sit), wonder = t.wonder(r.sit);
+  const [good, bad] = advice(r), wonder = t.wonder(r.sit);
   const next = Object.keys(topics).find(k => k !== r.topic);
   $('result').innerHTML = `
   <div class="band bk0 top"><p class="who">${esc(labelOf(r))}</p><h2>${head.map(h => `<span>${h}</span>`).join('<br>')}</h2><p class="why">${why.map(w => `<span>${w}</span>`).join(' ')}</p><div class="trio">${r.cards.map(c => card(c)).join('')}</div><div id="letter">${BY}<p class="open">${t.open[r.sit]}</p><p class="lead">${body.map(x => `<span>${x}</span>`).join('')}</p></div></div>
@@ -490,12 +492,10 @@ function drawResult() {
   <div class="band sk"><h3>내가 타고난 2027년의 카드</h3><article class="read mine"><header>${card(y)}<div><h4>${cards[y].ko}</h4><p>${means(y)}</p></div></header><p class="lead">${sentences(`${cards[y].theme}예요. ${cards[y].year}`)}</p></article></div>
   <div class="band bk0"><h3>기억해 둘 달</h3><ol class="months">${Array.from({ length: 12 }, (_, k) => `<li${monthFill(m, k + 1)}>${k + 1}</li>`).join('')}</ol><ul class="key">${[1, 2, 0].map(k => `<li><i style="background:${MC[k]}"></i><div><b>${m[k]}월, ${ML[k]}</b><span>${mw[k]}</span></div></li>`).join('')}</ul></div>
   <div class="band pk"><h3>${t.to[r.sit]}<br>${n}님에게</h3><p class="care">${t.care[r.sit]}</p><div class="todo"><div><span class="lab">하면 좋은 일</span><p>${good}</p></div><div><span class="lab">조심할 일</span><p>${bad}</p></div></div></div>
-  <div class="band sk more"><h3>내가 뽑은 카드로<br>AI와 상담 이어가기</h3><p>프롬프트를 복사해서 평소 쓰는 AI에 붙여넣어 보세요. 지금 본 결과에 이어서 더 깊은 풀이를 바로 보여주고, 궁금한 점도 상담해줘요.</p>
-  ${Preview(r.cards, wonder[0], r.topic)}
-  <p class="lead">내 결과가 담긴 프롬프트</p>
-  <textarea id="prompt" readonly rows="4" aria-label="복사할 프롬프트"></textarea>
-  <button class="btn" id="copy" type="button">프롬프트 복사</button><a class="btn line" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a><p id="copyMsg" role="status"></p>
-  <h4>붙여넣으면<br>상담이 이렇게 이어져요</h4><div class="chat"><p class="ai">${mark}앞에서 본 ${nm.join(', ')} 카드를 이어서 볼게요. ${pos[0]} 자리에 나온 ${nm[0]} 카드를 더 들여다보면 ……</p><p class="ai">${mark}<b>${wonder[0]}</b><br>${pos[1]} 자리에 나온 ${nm[1]} 카드에 실마리가 있어요. ……</p><p>${ask}</p><p class="ai">${mark}${answer}</p><p class="ai dots" aria-hidden="true"><i></i><i></i><i></i></p></div><p class="tiny">예시 대화예요. 실제 답은 쓰는 AI와 내 이야기에 따라 달라져요.</p></div>
+  <div class="band sk more"><h3>내가 뽑은 카드로<br>AI와 상담 이어가기</h3><p>지금 본 결과에 이어서 더 깊은 풀이를 보여주고, 궁금한 점도 상담해줘요.</p>
+  ${Preview(r.cards, wonder[0], t.talk(r.sit), mark)}
+  <h4>AI 채팅창에 붙여넣으면<br>바로 이어서 대화할 수 있어요</h4>
+  <button class="btn" id="copy" type="button">프롬프트 복사</button><p id="copyMsg" role="status"></p><textarea id="prompt" readonly rows="6" aria-label="복사할 프롬프트" hidden></textarea></div>
   <div class="band bk0"><div class="end"><button class="btn" id="mkImg" type="button">스토리로 결과 공유하기</button><button class="btn line" id="other" type="button">${topics[next].name} ${S.readings[next] ? '다시 보기' : '보러 가기'}</button><p class="tiny">타로는 가볍게 즐겨주세요.<br>Claude Opus 5.6 모델이 운세를 풀이했어요.</p></div></div>`;
   $('prompt').value = promptOf(r);
   $('copy').onclick = copyPrompt;

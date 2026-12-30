@@ -31,7 +31,7 @@ node check.mjs                        # 문구를 고친 뒤 확인 (Node 18 이
 | `site/art.js` | 카드 22장의 손그림 |
 | `site/reader.js` | 첫 화면의 캐릭터와 테이블 |
 | `site/share.js` | 스토리 이미지 1080 x 1920 |
-| `site/preview.js` | 결과 아래 "상담 이어가기" 소개 그림 |
+| `site/preview.js` | 결과 아래 "상담 이어가기"의 채팅 예시 |
 | `check.mjs` | 문구 빈칸, 개수, 길이 검사 |
 
 ## 문구를 고칠 때
@@ -80,4 +80,3 @@ node check.mjs                        # 문구를 고친 뒤 확인 (Node 18 이
 | 스토리 이미지 속 캐릭터 색 | `site/share.js`의 `BODY` |
 | "AI의 풀이" 옆 별 표시 | `site/app.js`의 `mark` |
 | 맨 아래 모델 이름 | `site/app.js`의 `drawResult` 마지막 `tiny` |
-| "Claude 열기" 버튼 | `site/app.js`의 `drawResult` |
