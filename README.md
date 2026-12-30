@@ -1,5 +1,7 @@
 # 컨페티 타로 2027
 
+**[바로 체험하기](https://lovejoohero0228.github.io/confetti-tarot-2027/)** (휴대폰 화면에 맞춰 만들었어요)
+
 이름과 생일을 넣고 카드 세 장을 뽑아 2027년 총운이나 연애운을 보는 한국어 모바일 웹이에요.
 빌드와 서버가 없는 정적 사이트라서 `site` 폴더만 올리면 돌아가요.
 
@@ -10,7 +12,7 @@ python3 -m http.server 4827 -d site   # http://localhost:4827
 node check.mjs                        # 문구를 고친 뒤 확인 (Node 18 이상)
 ```
 
-배포할 때는 `site` 폴더를 정적 호스팅(GitHub Pages, Netlify, Vercel 등)에 그대로 올리세요.
+`main`에 올리면 `.github/workflows/pages.yml`이 문구를 검사하고 GitHub Pages에 배포해요. 검사에서 걸리면 배포되지 않고 이전 버전이 그대로 남아요. 다른 곳에 올릴 때는 `site` 폴더를 정적 호스팅(Netlify, Vercel 등)에 그대로 올리세요.
 
 ## 화면 흐름
 
